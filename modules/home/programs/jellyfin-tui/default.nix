@@ -13,6 +13,11 @@
         username: sakuji
     mpv:
         replaygain: "album"
+    keymap:
+      e: QueueAppend
+    discord: 1535215557463253052
+    discord_art: "musicbrainz"
+    discord_status: "state"
 
   '';
 }

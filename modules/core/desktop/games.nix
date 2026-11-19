@@ -5,11 +5,12 @@ let
 in
 {
   imports = [
-    inputs.anime-games-launcher.nixosModules.anime-games-launcher
+    inputs.aagl.nixosModules.default
   ];
   options.desktop = {
     games = {
       agl.enable = lib.mkEnableOption "Enable anime games launcher";
+      aagl.enable = lib.mkEnableOption "Enable an anime game launcher";
       steam.enable = lib.mkEnableOption "Enable installation of Steam and other related utilities";
       prismlauncher.enable = lib.mkEnableOption "Enable Prism Launcher, a Minecraft launcher";
       retroarch = {
@@ -66,6 +67,9 @@ in
       environment.systemPackages = with pkgs; [
         python3
       ];
+    })
+    (lib.mkIf cfg.aagl.enable {
+      programs.anime-game-launcher.enable = true;
     })
   ];
 }
