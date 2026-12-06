@@ -25,6 +25,16 @@ in
       port = cfg.port;
       passwordFile = config.sops.secrets.lanraragi-password.path;
     };
+    services.nginx.virtualHosts."${cfg.url}" = {
+      useACMEHost = config.server.publicDomain;
+      forceSSL = true;
+    
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString cfg.port}";
+        proxyWebsockets = true;
+        recommendedProxySettings = true;
+      };
+    };
     services.caddy.virtualHosts."${cfg.url}" = {
       extraConfig = ''
         reverse_proxy localhost:${toString cfg.port}

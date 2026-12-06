@@ -31,6 +31,16 @@ in
         ROCKET_LOG = "critical";
       };
     };
+    services.nginx.virtualHosts."${cfg.url}" = {
+      useACMEHost = config.server.publicDomain;
+      forceSSL = true;
+    
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString cfg.port}";
+        proxyWebsockets = true;
+        recommendedProxySettings = true;
+      };
+    };
     services.caddy.virtualHosts."${cfg.url}" = {
       extraConfig = ''
         encode zstd gzip

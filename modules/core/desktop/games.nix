@@ -9,7 +9,6 @@ in
   ];
   options.desktop = {
     games = {
-      agl.enable = lib.mkEnableOption "Enable anime games launcher";
       aagl.enable = lib.mkEnableOption "Enable an anime game launcher";
       steam.enable = lib.mkEnableOption "Enable installation of Steam and other related utilities";
       prismlauncher.enable = lib.mkEnableOption "Enable Prism Launcher, a Minecraft launcher";
@@ -31,11 +30,6 @@ in
     (lib.mkIf cfg.steam.enable {
       nixpkgs.overlays = [
         inputs.millennium.overlays.default
-        (final: prev: {
-          steam = prev.steam.override {
-            extraArgs = "-cef-disable-gpu-compositing";
-          };
-        })   
       ];
       programs.steam = {
         enable = true;
@@ -59,14 +53,6 @@ in
     })
     (lib.mkIf cfg.prismlauncher.enable {
       environment.systemPackages = [ pkgs.prismlauncher ];
-    })
-    (lib.mkIf cfg.agl.enable {
-      programs.anime-games-launcher = {
-        enable = true;
-      };
-      environment.systemPackages = with pkgs; [
-        python3
-      ];
     })
     (lib.mkIf cfg.aagl.enable {
       programs.anime-game-launcher.enable = true;

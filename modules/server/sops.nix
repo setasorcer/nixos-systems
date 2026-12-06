@@ -20,6 +20,12 @@
     mode = "0400";
     restartUnits = [ "glance.service" ]; # Restart slskd if secrets change
   };
+  sops.secrets.romm-env = {
+    owner = "romm";
+    group = "romm";
+    mode = "0400";
+    restartUnits = [ "romm.service" ]; # Restart slskd if secrets change
+  };
   sops.secrets.lanraragi-password = {
     owner = "lanraragi";
     group = "lanraragi";

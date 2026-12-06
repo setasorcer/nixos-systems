@@ -5,7 +5,7 @@
   users.users.${username} = {
     isNormalUser = true;
     description = "${username}";
-    extraGroups = [ "networkmanager" "wheel" "immich" "kyoka" "deluge" "slskd" ];
+    extraGroups = [ "networkmanager" "wheel" "immich" "kyoka" ];
   };
 
   users.groups.kyoka = {};

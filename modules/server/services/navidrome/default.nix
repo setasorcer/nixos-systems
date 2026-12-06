@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 
 let
   service = "navidrome";
@@ -34,30 +34,37 @@ in
         Jellyfin.Enabled = true;
       };
 
-      plugins = with pkgs.navidromePlugins; [
-        (pkgs.stdenv.mkDerivation rec {
-          pname = "nd-lyrics";
-          version = "8.1.0";
-
-          src = pkgs.fetchurl {
-            url = "https://github.com/J0R6IT0/navidrome-lyrics-plugin/releases/download/v8.1.0/nd-lyrics.ndp";
-            hash = "sha256-Kd1XG6DUu3VuYsDVxZSi1+fJzOwpUPOwJ71kxzxgVxU=";
-          };
-
-          dontUnpack = true;
-
-          installPhase = ''
-            mkdir -p $out/share
-            cp $src $out/share/nd-lyrics.ndp
-          '';
-
-          passthru = {
-            isNavidromePlugin = true;
-          };
-        })
-      ];
+      withPlugins = p: [ p.lyrics-plugin ];
     };
-    systemd.services.navidrome.serviceConfig.BindReadOnlyPaths = [ "${server.dataDir}/media/ost" ];
+    systemd.services.navidrome.serviceConfig = {
+      # The module appends ${settings.MusicFolder} to BindReadOnlyPaths.
+      # Re-declare the list without it (keep the entries the module relies on).
+      BindReadOnlyPaths = lib.mkForce (
+        [
+          "${config.security.pki.caBundle}:/etc/ssl/certs/ca-certificates.crt"
+          builtins.storeDir
+          "/etc"
+          "${server.dataDir}/media/ost"
+        ]
+        ++ lib.optionals config.services.resolved.enable [
+          "/run/systemd/resolve/stub-resolv.conf"
+          "/run/systemd/resolve/resolv.conf"
+        ]
+      );
+
+      # ...and mount the library read-write instead.
+      BindPaths = [ "${server.dataDir}/media/music" ];
+    };
+    services.nginx.virtualHosts."${cfg.url}" = {
+      useACMEHost = config.server.publicDomain;
+      forceSSL = true;
+    
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString cfg.port}";
+        proxyWebsockets = true;
+        recommendedProxySettings = true;
+      };
+    };
     services.caddy.virtualHosts."${cfg.url}" = {
       extraConfig = ''
         reverse_proxy localhost:${toString cfg.port}

@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   service = "opencloud";
@@ -22,6 +22,7 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
+      package = pkgs.opencloud;
 
       address = "0.0.0.0";
       stateDir = "${server.dataDir}/files/cloud";
@@ -33,6 +34,16 @@ in
       };
     };
     networking.firewall.allowedTCPPorts = [ cfg.port ];
+    services.nginx.virtualHosts."${cfg.url}" = {
+      useACMEHost = config.server.publicDomain;
+      forceSSL = true;
+    
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString cfg.port}";
+        proxyWebsockets = true;
+        recommendedProxySettings = true;
+      };
+    };
     services.caddy.virtualHosts."${cfg.url}" = {
       extraConfig = ''
         reverse_proxy localhost:${toString cfg.port}

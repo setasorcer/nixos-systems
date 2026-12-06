@@ -74,12 +74,17 @@ in
                       {
                         title = "LANraragi";
                         url = "https://${server.services.lanraragi.url}";
-                        icon = "di:lanraragi";
+                        icon = "di:lanraragi.png";
                       }
                       {
                         title = "Navidrome";
                         url = "https://${server.services.navidrome.url}";
                         icon = "di:navidrome";
+                      }
+                      {
+                        title = "RomM";
+                        url = "https://${server.services.romm.url}";
+                        icon = "di:romm";
                       }
                     ];
                   }
@@ -91,7 +96,7 @@ in
                       {
                         title = "Memos";
                         url = "https://${server.services.memos.url}";
-                        icon = "di:memos";
+                        icon = "auto-invert di:memos";
                       }
                       {
                         title = "Opencloud";
@@ -111,7 +116,7 @@ in
                       {
                         title = "Vaultwarden";
                         url = "https://${server.services.vaultwarden.url}";
-                        icon = "di:vaultwarden";
+                        icon = "auto-invert di:vaultwarden";
                       }
                     ];
                   }
@@ -244,6 +249,16 @@ in
             ];
           }
         ];
+      };
+    };
+    services.nginx.virtualHosts."${cfg.url}" = {
+      useACMEHost = config.server.publicDomain;
+      forceSSL = true;
+    
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString cfg.port}";
+        proxyWebsockets = true;
+        recommendedProxySettings = true;
       };
     };
     services.caddy.virtualHosts."${cfg.url}" = {

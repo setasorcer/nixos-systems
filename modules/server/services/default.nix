@@ -41,7 +41,8 @@
         defaults.email = "admin@sakujipalace.fyi";
 
         certs."${config.server.publicDomain}" = {
-          group = config.services.caddy.group;
+          #group = config.services.caddy.group;
+          group = config.services.nginx.group;
           domain = config.server.publicDomain;
           extraDomainNames = [ "*.${config.server.publicDomain}" ];
 
@@ -53,8 +54,17 @@
         };
       };
       services = {
-        caddy.enable = true;
-        nginx.enable = false;
+        #caddy.enable = true;
+        #nginx.enable = false;
+        nginx = {
+          enable = true;
+          enableReload = true;
+
+          recommendedOptimisation = true;
+          recommendedTlsSettings  = true;
+          recommendedGzipSettings = true;
+          recommendedBrotliSettings = true;
+        };
         openssh = {
           enable = true;
           ports = [ 22 ];
@@ -94,6 +104,7 @@
     ./opencloud
     ./pihole
     ./radicale
+    ./romm
     ./sabnzbd
     ./slskd
     ./vaultwarden
