@@ -48,7 +48,8 @@
 
           dnsProvider = "porkbun";
           dnsResolver = "${toString config.server.localAddress}:53";
-          dnsPropagationCheck = false;
+          dnsAuthoritativePropagationCheck = false;
+          dnsRecursivePropagationCheck = false;
 
           environmentFile = config.sops.templates."acme-env".path;
         };

@@ -78,6 +78,10 @@ in
         enable = true;
         port = 5232;
       };
+      romm = {
+        enable = true;
+        port = 8082;
+      };
       sabnzbd = {
         enable = true;
         port = 8081;

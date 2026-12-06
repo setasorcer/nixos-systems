@@ -48,6 +48,7 @@ in
     services.${service-web} = {
       enable = true;
       ports = [ cfg.port.web ];
+      hostName = cfg.url;
     };
     services.dnsmasq.settings = {
       address = [
